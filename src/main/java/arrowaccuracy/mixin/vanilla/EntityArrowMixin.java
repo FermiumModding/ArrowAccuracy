@@ -35,6 +35,12 @@ public abstract class EntityArrowMixin extends Entity implements IEntityArrow {
 			at = @At("HEAD")
 	)
 	private void arrowaccuracy_vanillaEntityArrow_onHit(RayTraceResult result, CallbackInfo ci) {
+		this.arrowaccuracy$onHit(result);
+	}
+
+	@Unique
+	@Override
+	public void arrowaccuracy$onHit(RayTraceResult result) {
 		if(!this.world.isRemote) return;
 		this.arrowaccuracy$hitSomething = true;
 		EntityLivingBase target = StuckArrowHandler.getTarget(result.entityHit);

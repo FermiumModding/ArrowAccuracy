@@ -19,6 +19,7 @@ public class ArrowAccuracyPlugin implements IFMLLoadingPlugin {
 		FermiumRegistryAPI.enqueueMixin(true, "mixins.arrowaccuracy.azurelib.json", () -> FermiumRegistryAPI.isModPresent("azurelib"));
 		FermiumRegistryAPI.enqueueMixin(true, "mixins.arrowaccuracy.geckolib.json", () -> FermiumRegistryAPI.isModPresent("geckolib3"));
 		FermiumRegistryAPI.enqueueMixin(true, "mixins.arrowaccuracy.fastentityrender.json", () -> FermiumRegistryAPI.isModPresent("fastentityrender"));
+		FermiumRegistryAPI.enqueueMixin(true, "mixins.arrowaccuracy.spartanweaponry.json", () -> FermiumRegistryAPI.isModPresent("spartanweaponry"));
 	}
 
 	@Override
