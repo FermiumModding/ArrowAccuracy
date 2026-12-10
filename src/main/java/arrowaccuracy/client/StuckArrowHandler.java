@@ -52,7 +52,7 @@ public class StuckArrowHandler {
 	public static void onClientHit(EntityArrow arrow, EntityLivingBase target) {
 		IEntityArrow holder = (IEntityArrow)arrow;
 		cancelPending(holder);
-		if(willServerReject(arrow, target)) return;
+		if(!ForgeConfigHandler.canStickIn(target) || willServerReject(arrow, target)) return;
 
 		StuckArrow stuck = new StuckArrow(arrow, target, false);
 		holder.arrowaccuracy$setPending(stuck);
@@ -126,7 +126,7 @@ public class StuckArrowHandler {
 				hit = target;
 			}
 		}
-		if(hit == null) return;
+		if(hit == null || !ForgeConfigHandler.canStickIn(hit)) return;
 
 		arrow.extinguish();
 		add(hit, new StuckArrow(arrow, hit, true));

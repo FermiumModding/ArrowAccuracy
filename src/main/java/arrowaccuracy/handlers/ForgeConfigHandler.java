@@ -1,11 +1,19 @@
 package arrowaccuracy.handlers;
 
 import arrowaccuracy.ArrowAccuracy;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 
 @Config(modid = ArrowAccuracy.MODID)
 public class ForgeConfigHandler {
@@ -44,6 +52,34 @@ public class ForgeConfigHandler {
 		@Config.Comment("Hides the vanilla randomly placed arrows rendered in players.")
 		@Config.Name("Hide Vanilla Player Arrows")
 		public boolean hideVanillaArrows = true;
+
+		@Config.Comment("Entity ids that arrows do not stick in.")
+		@Config.Name("Entity Blacklist")
+		public String[] entityBlacklist = { };
+
+		@Config.Comment("If true, Entity Blacklist is a whitelist.")
+		@Config.Name("Entity Blacklist Is Whitelist")
+		public boolean entityBlacklistIsWhitelist = false;
+	}
+
+	private static Set<String> entityIds = null;
+
+	public static boolean canStickIn(Entity entity) {
+		if(entityIds == null) parseEntityList();
+		ResourceLocation id = entity instanceof EntityPlayer ? PLAYER_ID : EntityList.getKey(entity);
+		boolean listed = id != null && entityIds.contains(id.toString());
+		return listed == CLIENT.entityBlacklistIsWhitelist;
+	}
+
+	private static final ResourceLocation PLAYER_ID = new ResourceLocation("minecraft", "player");
+
+	private static void parseEntityList() {
+		Set<String> ids = new HashSet<>();
+		for(String entry : CLIENT.entityBlacklist) {
+			String trimmed = entry.trim().toLowerCase(Locale.ROOT);
+			if(!trimmed.isEmpty()) ids.add(new ResourceLocation(trimmed).toString());
+		}
+		entityIds = ids;
 	}
 
 	@Mod.EventBusSubscriber(modid = ArrowAccuracy.MODID)
@@ -52,6 +88,7 @@ public class ForgeConfigHandler {
 		public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
 			if(event.getModID().equals(ArrowAccuracy.MODID)) {
 				ConfigManager.sync(ArrowAccuracy.MODID, Config.Type.INSTANCE);
+				entityIds = null;
 			}
 		}
 	}
