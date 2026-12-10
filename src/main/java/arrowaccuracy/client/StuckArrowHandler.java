@@ -52,13 +52,17 @@ public class StuckArrowHandler {
 	public static void onClientHit(EntityArrow arrow, EntityLivingBase target) {
 		IEntityArrow holder = (IEntityArrow)arrow;
 		cancelPending(holder);
-		if(!ForgeConfigHandler.canStickIn(target) || willServerReject(arrow, target)) return;
+		if(!canStick(arrow, target) || willServerReject(arrow, target)) return;
 
 		StuckArrow stuck = new StuckArrow(arrow, target, false);
 		holder.arrowaccuracy$setPending(stuck);
 		add(target, stuck);
 	}
     
+	private static boolean canStick(EntityArrow arrow, EntityLivingBase target) {
+		return ForgeConfigHandler.canStickIn(target) && ForgeConfigHandler.canArrowStick(((IEntityArrow)arrow).arrowaccuracy$getArrowStack());
+	}
+
     //Janky but helps with visual desync for common arrow blocking
     private static boolean willServerReject(EntityArrow arrow, EntityLivingBase target) {
         Entity shooter = arrow.shootingEntity;
@@ -126,7 +130,7 @@ public class StuckArrowHandler {
 				hit = target;
 			}
 		}
-		if(hit == null || !ForgeConfigHandler.canStickIn(hit)) return;
+		if(hit == null || !canStick(arrow, hit)) return;
 
 		arrow.extinguish();
 		add(hit, new StuckArrow(arrow, hit, true));

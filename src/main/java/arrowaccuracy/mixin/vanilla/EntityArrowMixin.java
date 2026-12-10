@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityArrow;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +26,9 @@ public abstract class EntityArrowMixin extends Entity implements IEntityArrow {
 	private int ticksInAir;
 	@Shadow
 	public Entity shootingEntity;
+
+	@Shadow
+	protected abstract ItemStack getArrowStack();
 
 	@Unique
 	private StuckArrow arrowaccuracy$pending = null;
@@ -78,6 +82,18 @@ public abstract class EntityArrowMixin extends Entity implements IEntityArrow {
 	public boolean shouldRenderInPass(int pass) {
 		if(this.isDead || this.arrowaccuracy$pending != null) return false;
 		return super.shouldRenderInPass(pass);
+	}
+
+	@Unique
+	@Override
+	public ItemStack arrowaccuracy$getArrowStack() {
+		try {
+			ItemStack stack = this.getArrowStack();
+			return stack == null ? ItemStack.EMPTY : stack;
+		}
+		catch(RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 
 	@Unique

@@ -4,6 +4,7 @@ import arrowaccuracy.ArrowAccuracy;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -60,12 +61,28 @@ public class ForgeConfigHandler {
 		@Config.Comment("If true, Entity Blacklist is a whitelist.")
 		@Config.Name("Entity Blacklist Is Whitelist")
 		public boolean entityBlacklistIsWhitelist = false;
+
+		@Config.Comment("Arrow item ids that do not stick in entities.")
+		@Config.Name("Arrow Blacklist")
+		public String[] arrowBlacklist = { };
+
+		@Config.Comment("If true, Arrow Blacklist is a whitelist.")
+		@Config.Name("Arrow Blacklist Is Whitelist")
+		public boolean arrowBlacklistIsWhitelist = false;
 	}
 
 	private static Set<String> entityIds = null;
+	private static Set<String> arrowIds = null;
+
+	public static boolean canArrowStick(ItemStack arrowStack) {
+		if(arrowIds == null) arrowIds = parseIds(CLIENT.arrowBlacklist);
+		ResourceLocation id = arrowStack.isEmpty() ? null : arrowStack.getItem().getRegistryName();
+		boolean listed = id != null && arrowIds.contains(id.toString());
+		return listed == CLIENT.arrowBlacklistIsWhitelist;
+	}
 
 	public static boolean canStickIn(Entity entity) {
-		if(entityIds == null) parseEntityList();
+		if(entityIds == null) entityIds = parseIds(CLIENT.entityBlacklist);
 		ResourceLocation id = entity instanceof EntityPlayer ? PLAYER_ID : EntityList.getKey(entity);
 		boolean listed = id != null && entityIds.contains(id.toString());
 		return listed == CLIENT.entityBlacklistIsWhitelist;
@@ -73,13 +90,13 @@ public class ForgeConfigHandler {
 
 	private static final ResourceLocation PLAYER_ID = new ResourceLocation("minecraft", "player");
 
-	private static void parseEntityList() {
+	private static Set<String> parseIds(String[] entries) {
 		Set<String> ids = new HashSet<>();
-		for(String entry : CLIENT.entityBlacklist) {
+		for(String entry : entries) {
 			String trimmed = entry.trim().toLowerCase(Locale.ROOT);
 			if(!trimmed.isEmpty()) ids.add(new ResourceLocation(trimmed).toString());
 		}
-		entityIds = ids;
+		return ids;
 	}
 
 	@Mod.EventBusSubscriber(modid = ArrowAccuracy.MODID)
@@ -89,6 +106,7 @@ public class ForgeConfigHandler {
 			if(event.getModID().equals(ArrowAccuracy.MODID)) {
 				ConfigManager.sync(ArrowAccuracy.MODID, Config.Type.INSTANCE);
 				entityIds = null;
+				arrowIds = null;
 			}
 		}
 	}
