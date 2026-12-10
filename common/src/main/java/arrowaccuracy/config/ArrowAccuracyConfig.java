@@ -6,6 +6,9 @@ import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Config(name = Constants.MOD_ID)
 public class ArrowAccuracyConfig implements ConfigData {
 
@@ -29,6 +32,18 @@ public class ArrowAccuracyConfig implements ConfigData {
 	@ConfigEntry.Gui.Tooltip
 	public boolean hideVanillaArrows = true;
 
+	@ConfigEntry.Gui.Tooltip
+	public List<String> entityBlacklist = new ArrayList<>();
+
+	@ConfigEntry.Gui.Tooltip
+	public boolean entityBlacklistIsWhitelist = false;
+
+	@ConfigEntry.Gui.Tooltip
+	public List<String> arrowBlacklist = new ArrayList<>();
+
+	@ConfigEntry.Gui.Tooltip
+	public boolean arrowBlacklistIsWhitelist = false;
+
 	@Override
 	public void validatePostLoad() {
 		this.stuckArrowDuration = Mth.clamp(this.stuckArrowDuration, 1, 72000);
@@ -36,5 +51,7 @@ public class ArrowAccuracyConfig implements ConfigData {
 		this.arrowRenderDepth = Mth.clamp(this.arrowRenderDepth, -1.0D, 1.0D);
 		this.maxArrowsPerEntity = Mth.clamp(this.maxArrowsPerEntity, 1, 256);
 		this.hitConfirmationTimeout = Mth.clamp(this.hitConfirmationTimeout, 1, 200);
+		if(this.entityBlacklist == null) this.entityBlacklist = new ArrayList<>();
+		if(this.arrowBlacklist == null) this.arrowBlacklist = new ArrayList<>();
 	}
 }
