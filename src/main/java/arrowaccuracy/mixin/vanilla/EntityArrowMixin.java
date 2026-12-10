@@ -3,6 +3,7 @@ package arrowaccuracy.mixin.vanilla;
 import arrowaccuracy.client.StuckArrow;
 import arrowaccuracy.client.StuckArrowHandler;
 import arrowaccuracy.util.IEntityArrow;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityArrow;
@@ -20,6 +21,10 @@ public abstract class EntityArrowMixin extends Entity implements IEntityArrow {
 
 	@Shadow
 	protected boolean inGround;
+	@Shadow
+	private int ticksInAir;
+	@Shadow
+	public Entity shootingEntity;
 
 	@Unique
 	private StuckArrow arrowaccuracy$pending = null;
@@ -32,21 +37,33 @@ public abstract class EntityArrowMixin extends Entity implements IEntityArrow {
 
 	@Inject(
 			method = "onHit",
-			at = @At("HEAD")
+			at = @At("HEAD"),
+			cancellable = true
 	)
 	private void arrowaccuracy_vanillaEntityArrow_onHit(RayTraceResult result, CallbackInfo ci) {
-		this.arrowaccuracy$onHit(result);
+		if(this.arrowaccuracy$onHit(result)) ci.cancel();
 	}
 
 	@Unique
 	@Override
-	public void arrowaccuracy$onHit(RayTraceResult result) {
-		if(!this.world.isRemote) return;
+	public boolean arrowaccuracy$onHit(RayTraceResult result) {
+		if(!this.world.isRemote) return false;
+		if(this.arrowaccuracy$isClientSelfHit(result)) return true;
 		this.arrowaccuracy$hitSomething = true;
 		EntityLivingBase target = StuckArrowHandler.getTarget(result.entityHit);
 		if(target != null) {
 			StuckArrowHandler.onClientHit((EntityArrow)(Object)this, target);
 		}
+		return false;
+	}
+
+	//Protective check against detecting hit on self with modded arrows that may function differently
+	@Unique
+	private boolean arrowaccuracy$isClientSelfHit(RayTraceResult result) {
+		return result.entityHit != null
+				&& this.shootingEntity == null
+				&& this.ticksInAir < 5
+				&& result.entityHit == Minecraft.getMinecraft().player;
 	}
 
 	@Inject(

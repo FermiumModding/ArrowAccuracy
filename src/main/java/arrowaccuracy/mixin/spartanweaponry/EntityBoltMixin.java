@@ -13,9 +13,10 @@ public abstract class EntityBoltMixin {
 
 	@Inject(
 			method = "onHit",
-			at = @At("HEAD")
+			at = @At("HEAD"),
+			cancellable = true
 	)
 	private void arrowaccuracy_spartanEntityBolt_onHit(RayTraceResult result, CallbackInfo ci) {
-		if(result.entityHit != null) ((IEntityArrow)this).arrowaccuracy$onHit(result);
+		if(result.entityHit != null && ((IEntityArrow)this).arrowaccuracy$onHit(result)) ci.cancel();
 	}
 }
