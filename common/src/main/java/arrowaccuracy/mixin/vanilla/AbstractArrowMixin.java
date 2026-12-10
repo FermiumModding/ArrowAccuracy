@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -22,6 +23,9 @@ public abstract class AbstractArrowMixin extends Entity implements IAbstractArro
 
 	@Shadow
 	protected boolean inGround;
+
+	@Shadow
+	protected abstract ItemStack getPickupItem();
 
 	@Unique
 	private StuckArrow arrowaccuracy$pending = null;
@@ -59,6 +63,18 @@ public abstract class AbstractArrowMixin extends Entity implements IAbstractArro
 	)
 	private void arrowaccuracy_vanillaAbstractArrow_lerpTo(double x, double y, double z, float yRot, float xRot, int steps, CallbackInfo ci) {
 		StuckArrowHandler.onServerPositionUpdate((AbstractArrow)(Object)this);
+	}
+
+	@Unique
+	@Override
+	public ItemStack arrowaccuracy$getArrowStack() {
+		try {
+			ItemStack stack = this.getPickupItem();
+			return stack == null ? ItemStack.EMPTY : stack;
+		}
+		catch(RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 
 	@Unique

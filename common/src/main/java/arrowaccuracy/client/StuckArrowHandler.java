@@ -49,11 +49,15 @@ public class StuckArrowHandler {
 		if(arrow instanceof ThrownTrident) return;
 		IAbstractArrow holder = (IAbstractArrow)arrow;
 		cancelPending(holder);
-		if(willServerReject(arrow, target)) return;
+		if(!canStick(arrow, target) || willServerReject(arrow, target)) return;
 
 		StuckArrow stuck = new StuckArrow(arrow, target, false);
 		holder.arrowaccuracy$setPending(stuck);
 		add(target, stuck);
+	}
+
+	private static boolean canStick(AbstractArrow arrow, LivingEntity target) {
+		return ConfigHandler.canStickIn(target) && ConfigHandler.canArrowStick(((IAbstractArrow)arrow).arrowaccuracy$getArrowStack());
 	}
 
 	//Janky but helps with visual desync for common arrow blocking
@@ -118,7 +122,7 @@ public class StuckArrowHandler {
 				hit = target;
 			}
 		}
-		if(hit == null) return;
+		if(hit == null || !canStick(arrow, hit)) return;
 
 		add(hit, new StuckArrow(arrow, hit, true));
 	}

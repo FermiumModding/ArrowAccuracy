@@ -14,5 +14,13 @@
   "text.autoconfig.arrowaccuracy.option.hitConfirmationTimeout.@Tooltip[0]": "Ticks a stuck arrow waits for the server to confirm the hit by removing the arrow entity",
   "text.autoconfig.arrowaccuracy.option.hitConfirmationTimeout.@Tooltip[1]": "Raise if high ping causes stuck arrows to vanish",
   "text.autoconfig.arrowaccuracy.option.hideVanillaArrows": "Hide Vanilla Player Arrows",
-  "text.autoconfig.arrowaccuracy.option.hideVanillaArrows.@Tooltip": "Hides the vanilla randomly placed arrows rendered in players"
+  "text.autoconfig.arrowaccuracy.option.hideVanillaArrows.@Tooltip": "Hides the vanilla randomly placed arrows rendered in players",
+  "text.autoconfig.arrowaccuracy.option.entityBlacklist": "Entity Blacklist",
+  "text.autoconfig.arrowaccuracy.option.entityBlacklist.@Tooltip": "Entity ids that arrows do not stick in",
+  "text.autoconfig.arrowaccuracy.option.entityBlacklistIsWhitelist": "Entity Blacklist Is Whitelist",
+  "text.autoconfig.arrowaccuracy.option.entityBlacklistIsWhitelist.@Tooltip": "If true, Entity Blacklist is a whitelist",
+  "text.autoconfig.arrowaccuracy.option.arrowBlacklist": "Arrow Blacklist",
+  "text.autoconfig.arrowaccuracy.option.arrowBlacklist.@Tooltip": "Arrow item ids that do not stick in entities",
+  "text.autoconfig.arrowaccuracy.option.arrowBlacklistIsWhitelist": "Arrow Blacklist Is Whitelist",
+  "text.autoconfig.arrowaccuracy.option.arrowBlacklistIsWhitelist.@Tooltip": "If true, Arrow Blacklist is a whitelist"
 }
